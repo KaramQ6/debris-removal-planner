@@ -1,5 +1,6 @@
 # Core simulation
 numpy>=1.26
+scipy>=1.11
 gymnasium>=0.29
 
 # RL training

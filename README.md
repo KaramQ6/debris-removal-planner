@@ -58,10 +58,10 @@ We evaluated our system against the **Medium Scenario** (100 episodes, 12,000 m/
 - 📂 **`/docs`**: [Concept Document](docs/ta5abes_DebrisPlanner_Phase1_Concept.md) (detailed narrative and KPIs).
 - 📂 **`/simulation`**: Core RL environment, training loop, baseline policies, and evaluation.
 - 📂 **`/rag`**: BM25 retrieval-augmented advisor over NASA/ESA mitigation standards.
-- 📂 **`/results`**: [Evaluation summary](results/evaluation_summary.json), training history, trained model.
+- 📂 **`/results`**: [Evaluation summary](results/verified_leo_evaluation.json), training history, trained model.
 - 📂 **`/assets`**: 3D mission visualizations and interactive Plotly HTMLs.
 - 📂 **`/notebooks`**: [End-to-end walkthrough notebook](notebooks/walkthrough.ipynb) — reproduces every headline result.
-- 📂 **`/tests`**: 47 unit tests (`pytest`) covering orbital mechanics, scenarios, RAG indexing, and reward shaping.
+- 📂 **`/tests`**: 51 unit tests (`pytest`) covering orbital mechanics, scenarios, RAG indexing, and reward shaping.
 - 📂 **`/robotic_capture`**: Paper 2 — RL contact detumbling of a tumbling target with a free-floating manipulator (separate, self-contained project; see [robotic_capture/README.md](robotic_capture/README.md)).
 
 ## 🚀 Quick Start & Reproduction
@@ -80,17 +80,17 @@ pytest tests/
 
 ### 3. Reproduce the headline KPIs
 ```powershell
-python -m simulation.evaluate --episodes 100 `
-    --model-path results/models/ppo_debris_finetuned.zip `
-    --scenario medium --fuel 12000
+python tools/verified_eval.py
 ```
+This runs the committed `ppo_debris.zip` and the baselines on 100 matched Iridium-Cosmos preset episodes (seed 7) and rewrites `results/verified_leo_evaluation.json`.
 
 Or test on real-world debris data:
 ```powershell
 python -m simulation.evaluate --episodes 100 `
-    --model-path results/models/ppo_debris_finetuned.zip `
-    --scenario data/Data_For_Test.json --fuel 12000 --max-steps 50
+    --model-path results/models/ppo_debris.zip `
+    --scenario data/Data_For_Test.json --fuel 12000 --max-steps 50 --output results/celestrak_eval.json
 ```
+The fine-tuned weights are not in the repository, so this does not reproduce the fine-tuned row above.
 
 ### 4. Train from scratch (optional — ~15 min on a modern GPU)
 ```powershell
