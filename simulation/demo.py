@@ -42,6 +42,12 @@ def main():
         "trajectory": info["trajectory"],
         "policy": "ppo",
         "scenario": args.scenario,
+        "start_sma_km": env._scenario.start_sma_km,
+        "start_eccentricity": env._scenario.start_eccentricity,
+        "start_inclination_deg": env._scenario.start_inclination_deg,
+        "start_raan_deg": env._scenario.start_raan_deg,
+        "start_arg_periapsis_deg": env._scenario.start_arg_periapsis_deg,
+        "start_true_anomaly_deg": env._scenario.start_true_anomaly_deg,
         "total_delta_v": info["total_delta_v"],
         "targets": [
             {
