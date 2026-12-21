@@ -135,7 +135,7 @@ def parse_args() -> argparse.Namespace:
         help="Scenario preset name or path to Celestrak JSON file."
     )
     parser.add_argument(
-        "--output", type=str, default=r"results\dynamic_evaluation_summary.json"
+        "--output", type=str, default="results/dynamic_evaluation_summary.json"
     )
     return parser.parse_args()
 

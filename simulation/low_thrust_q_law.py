@@ -142,7 +142,9 @@ class LowThrustQPlanner:
             })
             
             t += dt
-            
+        else:
+            print("WARNING: max_time reached before convergence; the target orbit was NOT reached.")
+
         return trajectory
 
 def plot_trajectory(trajectory, save_path):
@@ -202,7 +204,8 @@ if __name__ == "__main__":
         print(f"Total Delta-V consumed: {traj[-1]['total_dv']:.1f} m/s")
         
         # Save to assets directory
-        assets_dir = Path(r"c:\Users\ASUS\OneDrive\المستندات\GitHub\debris-removal-planner\assets")
+        repo_root = Path(__file__).resolve().parent.parent
+        assets_dir = repo_root / "assets"
         assets_dir.mkdir(parents=True, exist_ok=True)
         
         plot_path = assets_dir / "low_thrust_q_law_spiral.png"
@@ -210,7 +213,7 @@ if __name__ == "__main__":
         
         # Write exact metrics to a json file
         import json
-        metrics_path = Path(r"c:\Users\ASUS\OneDrive\المستندات\GitHub\debris-removal-planner\results\low_thrust_metrics.json")
+        metrics_path = repo_root / "results" / "low_thrust_metrics.json"
         metrics_path.parent.mkdir(parents=True, exist_ok=True)
         
         summary = {

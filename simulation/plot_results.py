@@ -196,12 +196,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--eval-results",
         type=str,
-        default=r"results\evaluation_summary.json",
+        default="results/evaluation_summary.json",
     )
     parser.add_argument(
         "--training-history",
         type=str,
-        default=r"results\training_history.json",
+        default="results/training_history.json",
     )
     parser.add_argument("--output-dir", type=str, default="results")
     return parser.parse_args()

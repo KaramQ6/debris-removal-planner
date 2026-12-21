@@ -20,7 +20,7 @@ def parse_args() -> argparse.Namespace:
         help="Scenario preset name (easy, medium, hard, shakti, curriculum) or path to Celestrak JSON file."
     )
     parser.add_argument(
-        "--output", type=str, default=r"results\models\ppo_debris"
+        "--output", type=str, default="results/models/ppo_debris"
     )
     parser.add_argument(
         "--load-model", type=str, default="",
