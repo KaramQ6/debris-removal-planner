@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import functools
 import json
 import math
 from pathlib import Path
@@ -18,7 +17,7 @@ from .policies import (
     random_policy,
     risk_weighted_policy,
 )
-from .scenario import SCENARIO_PRESETS, DebrisTarget, from_celestrak_json
+from .scenario import DebrisTarget, resolve_scenario_generator
 
 
 class DynamicOrbitDebrisEnv(OrbitDebrisEnv):
@@ -248,11 +247,7 @@ def main() -> None:
     args = parse_args()
     results: dict[str, dict] = {}
 
-    scenario_path = Path(args.scenario)
-    if scenario_path.exists() and scenario_path.suffix.lower() == '.json':
-        scenario_generator = functools.partial(from_celestrak_json, filepath=scenario_path)
-    else:
-        scenario_generator = SCENARIO_PRESETS.get(args.scenario, SCENARIO_PRESETS["medium"])
+    scenario_generator = resolve_scenario_generator(args.scenario)
 
     policy_names = ["random", "nearest", "risk_weighted", "branch_and_bound"]
     if args.model_path:

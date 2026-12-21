@@ -8,23 +8,19 @@ import numpy as np
 from sb3_contrib import MaskablePPO
 
 from .orbit_env import OrbitDebrisEnv
-from .scenario import SCENARIO_PRESETS, from_celestrak_json
+from .scenario import resolve_scenario_generator
 from .visualize import generate_plotly_3d
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--model-path", type=str, required=True)
-    parser.add_argument("--scenario", type=str, default="Last_30_day.json")
+    parser.add_argument("--scenario", type=str, default="data/Last_30_day.json")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output", type=str, default="results/demo_visual.html")
     args = parser.parse_args()
 
-    scenario_path = Path(args.scenario)
-    if scenario_path.exists() and scenario_path.suffix.lower() == '.json':
-        scenario_generator = functools.partial(from_celestrak_json, filepath=scenario_path)
-    else:
-        scenario_generator = SCENARIO_PRESETS.get(args.scenario, SCENARIO_PRESETS["medium"])
+    scenario_generator = resolve_scenario_generator(args.scenario)
 
     env = OrbitDebrisEnv(scenario_generator=scenario_generator, seed=args.seed)
     model = MaskablePPO.load(args.model_path)

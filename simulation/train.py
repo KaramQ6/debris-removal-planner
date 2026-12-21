@@ -58,16 +58,11 @@ def main() -> None:
             "Install: pip install sb3-contrib stable-baselines3"
         ) from exc
 
-    import functools
     from .callbacks import EpisodeMetricsCallback
     from .orbit_env import OrbitDebrisEnv
-    from .scenario import SCENARIO_PRESETS, from_celestrak_json
+    from .scenario import resolve_scenario_generator
     
-    scenario_path = Path(args.scenario)
-    if scenario_path.exists() and scenario_path.suffix.lower() == '.json':
-        scenario_generator = functools.partial(from_celestrak_json, filepath=scenario_path)
-    else:
-        scenario_generator = SCENARIO_PRESETS.get(args.scenario, SCENARIO_PRESETS["medium"])
+    scenario_generator = resolve_scenario_generator(args.scenario)
 
     def make_env(rank: int, seed: int = 0):
         """Helper to create a single environment instance."""

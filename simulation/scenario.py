@@ -203,6 +203,7 @@ def mission_shakti_scenario(
     )
 
 
+import functools
 import json
 from pathlib import Path
 
@@ -328,3 +329,21 @@ SCENARIO_PRESETS: dict[str, type[MissionScenario] | callable] = {
     "fengyun": fengyun_scenario,
     "shakti": mission_shakti_scenario,
 }
+
+
+def resolve_scenario_generator(scenario: str):
+    """Return the generator for a preset name or a CelesTrak JSON path.
+
+    Unknown names raise: falling back to a preset would label synthetic results
+    with the name of a catalog file that was never loaded.
+    """
+    path = Path(scenario)
+    if path.suffix.lower() == ".json":
+        if not path.is_file():
+            raise FileNotFoundError(f"Scenario file not found: {scenario}")
+        return functools.partial(from_celestrak_json, filepath=path)
+    if scenario not in SCENARIO_PRESETS:
+        raise ValueError(
+            f"Unknown scenario {scenario!r}; use one of {sorted(SCENARIO_PRESETS)} or a .json path"
+        )
+    return SCENARIO_PRESETS[scenario]

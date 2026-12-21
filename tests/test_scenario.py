@@ -13,6 +13,7 @@ from simulation.scenario import (
     default_scenario,
     fengyun_scenario,
     mission_shakti_scenario,
+    resolve_scenario_generator,
 )
 
 
@@ -84,3 +85,20 @@ class TestScenarios:
         for ta, tb in zip(a.targets, b.targets):
             assert math.isclose(ta.sma_km, tb.sma_km)
             assert math.isclose(ta.inclination_deg, tb.inclination_deg)
+
+
+class TestResolveScenarioGenerator:
+    def test_preset_name(self):
+        assert resolve_scenario_generator("medium") is SCENARIO_PRESETS["medium"]
+
+    def test_json_path_loads_catalog(self):
+        s = resolve_scenario_generator("data/stations.json")(seed=1, target_count=3)
+        assert s.name == "json_custom_3t"
+
+    def test_unknown_name_raises(self):
+        with pytest.raises(ValueError, match="Unknown scenario"):
+            resolve_scenario_generator("meduim")
+
+    def test_missing_json_raises_instead_of_using_medium(self):
+        with pytest.raises(FileNotFoundError):
+            resolve_scenario_generator("Data_For_Test.json")

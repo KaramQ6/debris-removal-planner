@@ -181,14 +181,9 @@ def main() -> None:
     args = parse_args()
     results: dict[str, dict] = {}
 
-    import functools
-    from .scenario import SCENARIO_PRESETS, from_celestrak_json
-    
-    scenario_path = Path(args.scenario)
-    if scenario_path.exists() and scenario_path.suffix.lower() == '.json':
-        scenario_generator = functools.partial(from_celestrak_json, filepath=scenario_path)
-    else:
-        scenario_generator = SCENARIO_PRESETS.get(args.scenario, SCENARIO_PRESETS["medium"])
+    from .scenario import resolve_scenario_generator
+
+    scenario_generator = resolve_scenario_generator(args.scenario)
 
     for idx, name in enumerate(POLICY_NAMES):
         print(f"Evaluating {name} policy ({args.episodes} episodes)...")
