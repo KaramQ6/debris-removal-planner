@@ -61,7 +61,7 @@ We evaluated our system against the **Medium Scenario** (100 episodes, 12,000 m/
 - 📂 **`/results`**: [Evaluation summary](results/verified_leo_evaluation.json), training history, trained model.
 - 📂 **`/assets`**: 3D mission visualizations and interactive Plotly HTMLs.
 - 📂 **`/notebooks`**: [End-to-end walkthrough notebook](notebooks/walkthrough.ipynb) — reproduces every headline result.
-- 📂 **`/tests`**: 51 unit tests (`pytest`) covering orbital mechanics, scenarios, RAG indexing, and reward shaping.
+- 📂 **`/tests`**: 59 unit tests (`pytest`) covering orbital mechanics, scenarios, RAG indexing, and reward shaping.
 - 📂 **`/robotic_capture`**: Paper 2 — RL contact detumbling of a tumbling target with a free-floating manipulator (separate, self-contained project; see [robotic_capture/README.md](robotic_capture/README.md)).
 
 ## 🚀 Quick Start & Reproduction
@@ -94,8 +94,10 @@ The fine-tuned weights are not in the repository, so this does not reproduce the
 
 ### 4. Train from scratch (optional — ~15 min on a modern GPU)
 ```powershell
-python -m simulation.train --timesteps 1500000 --scenario curriculum --fuel 12000
+python -m simulation.train --timesteps 1500000 --scenario curriculum --fuel 12000 `
+    --output results/retrain/models/ppo_debris
 ```
+Keep `--output`: the default path is the committed headline model, `results/models/ppo_debris.zip`.
 
 ### 5. Query the RAG advisor
 ```powershell
