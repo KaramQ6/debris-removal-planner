@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import math
 from typing import Any, Callable
 
@@ -36,8 +37,14 @@ class OrbitDebrisEnv(gym.Env[np.ndarray, int]):
         target_count: int = 8,
         fuel_budget: float = 6000.0,
         max_steps: int = 50,
+        corrected_apoapsis: bool = False,
     ) -> None:
         super().__init__()
+        if corrected_apoapsis:
+            # Bound on the instance so every caller, branch and bound included, uses it.
+            self._delta_v_cost = functools.partial(
+                self._delta_v_cost, corrected_apoapsis=True
+            )
         if max_targets < 1:
             raise ValueError("max_targets must be >= 1")
 
@@ -119,11 +126,17 @@ class OrbitDebrisEnv(gym.Env[np.ndarray, int]):
     def _delta_v_cost(
         cls, 
         sma1: float, ecc1: float, inc1: float, raan1: float, arg_p1: float,
-        sma2: float, ecc2: float, inc2: float, raan2: float, arg_p2: float
+        sma2: float, ecc2: float, inc2: float, raan2: float, arg_p2: float,
+        corrected_apoapsis: bool = False,
     ) -> float:
         """
         Approximate Delta-V cost (in m/s) between two arbitrary eccentric 3D orbits.
         Uses a generalized formulation incorporating shape, size, and orientation changes.
+
+        The default plane-change term pairs the larger apoapsis with the larger
+        semi-major axis even when they belong to different orbits. The released
+        models and published numbers use it; ``corrected_apoapsis=True`` takes
+        both from the orbit with the larger apoapsis.
         """
         mu = 398600.4418  # Earth standard gravitational parameter in km^3/s^2
         
@@ -156,7 +169,10 @@ class OrbitDebrisEnv(gym.Env[np.ndarray, int]):
         
         # Plane change is cheapest at apoapsis (slowest point)
         r_apoapsis = max(sma1 * (1 + ecc1), sma2 * (1 + ecc2))
-        v_apoapsis = math.sqrt(mu * (2/r_apoapsis - 1/max(sma1, sma2)))
+        sma_apoapsis = max(sma1, sma2)
+        if corrected_apoapsis:
+            sma_apoapsis = sma1 if sma1 * (1 + ecc1) >= sma2 * (1 + ecc2) else sma2
+        v_apoapsis = math.sqrt(mu * (2/r_apoapsis - 1/sma_apoapsis))
         dv_plane = 2 * v_apoapsis * math.sin(theta / 2)
         
         # Argument of periapsis change (apsidal rotation)

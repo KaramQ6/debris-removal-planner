@@ -32,7 +32,7 @@ class DynamicOrbitDebrisEnv(OrbitDebrisEnv):
         target_count: int = 8,
         fuel_budget: float = 6000.0,
         max_steps: int = 50,
-        drift_std: float = 0.05,
+        drift_std: float = 0.02,
         replacement_prob: float = 0.05,
     ) -> None:
         self.drift_std = drift_std
@@ -58,7 +58,7 @@ class DynamicOrbitDebrisEnv(OrbitDebrisEnv):
                     t = self._targets[i]
                     
                     # Drift elements (drag reduces SMA slightly)
-                    delta_sma = self.np_random.normal(-0.05, 0.02)
+                    delta_sma = self.np_random.normal(-0.05, self.drift_std)
                     delta_ecc = self.np_random.normal(0.0, 0.0001)
                     delta_inc = self.np_random.normal(0.0, 0.02)
                     delta_raan = self.np_random.normal(0.0, 0.1)
@@ -137,6 +137,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output", type=str, default="results/dynamic_evaluation_summary.json"
     )
+    parser.add_argument(
+        "--unmatched-seeds", action="store_true",
+        help="Old behaviour: offset the seed per policy, so each policy sees different starting scenarios."
+    )
+    parser.add_argument(
+        "--drift-std", type=float, default=0.02,
+        help="Std of the per-step semi-major-axis noise in km (the paper states 0.05)."
+    )
     return parser.parse_args()
 
 
@@ -149,6 +157,7 @@ def run_dynamic_policy(
     max_steps: int,
     model_path: str = "",
     scenario_generator: Callable[..., Any] | None = None,
+    drift_std: float = 0.02,
 ) -> dict[str, Any]:
     """Run dynamic evaluation rollouts of a named policy and return aggregate metrics."""
     rng = np.random.default_rng(seed)
@@ -176,7 +185,7 @@ def run_dynamic_policy(
             target_count=targets,
             fuel_budget=fuel,
             max_steps=max_steps,
-            drift_std=0.05,
+            drift_std=drift_std,
             replacement_prob=0.05,
         )
         obs, _ = env.reset(seed=seed + i)
@@ -258,12 +267,13 @@ def main() -> None:
         results[name] = run_dynamic_policy(
             name=name,
             episodes=args.episodes,
-            seed=args.seed + idx * 1000,
+            seed=args.seed + (idx * 1000 if args.unmatched_seeds else 0),
             targets=args.targets,
             fuel=args.fuel,
             max_steps=args.max_steps,
             model_path=args.model_path,
             scenario_generator=scenario_generator,
+            drift_std=args.drift_std,
         )
 
     # Print dynamic comparison table
@@ -286,15 +296,7 @@ def main() -> None:
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     
-    save_data = {}
-    for name, m in results.items():
-        save_data[name] = {
-            k: v
-            for k, v in m.items()
-            if k not in ("all_delta_v", "all_cleared")
-        }
-        
-    output_path.write_text(json.dumps(save_data, indent=2), encoding="utf-8")
+    output_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
     print(f"Dynamic evaluation results saved to: {output_path}")
 
 

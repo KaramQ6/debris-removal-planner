@@ -38,6 +38,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output", type=str, default="results/evaluation_summary.json"
     )
+    parser.add_argument(
+        "--unmatched-seeds", action="store_true",
+        help="Old behaviour: offset the seed per policy, so each policy sees different scenarios."
+    )
+    parser.add_argument(
+        "--corrected-apoapsis", action="store_true",
+        help="Use the corrected plane-change term (released models were trained without it)."
+    )
     return parser.parse_args()
 
 
@@ -50,6 +58,7 @@ def run_policy(
     max_steps: int,
     model_path: str = "",
     scenario_generator: callable | None = None,
+    corrected_apoapsis: bool = False,
 ) -> dict[str, object]:
     """Run *episodes* rollouts of a named policy and return aggregate metrics."""
     rng = np.random.default_rng(seed)
@@ -77,6 +86,7 @@ def run_policy(
             target_count=targets,
             fuel_budget=fuel,
             max_steps=max_steps,
+            corrected_apoapsis=corrected_apoapsis,
         )
         obs, _ = env.reset(seed=seed + i)
         done = False
@@ -128,7 +138,7 @@ def run_policy(
     # F1 = Recall in this context, so these are best interpreted as task performance signals.
     tp = sum(all_cleared)
     fn = episodes * targets - tp
-    precision = 1.0 if tp + fn == 0 else tp / (tp + 0)
+    precision = 1.0
     recall = tp / (tp + fn) if (tp + fn) > 0 else 0
     f1 = 2 * (precision * recall) / (precision + recall) if (precision + recall) > 0 else 0
 
@@ -190,11 +200,12 @@ def main() -> None:
         results[name] = run_policy(
             name=name,
             episodes=args.episodes,
-            seed=args.seed + idx * 1000,
+            seed=args.seed + (idx * 1000 if args.unmatched_seeds else 0),
             targets=args.targets,
             fuel=args.fuel,
             max_steps=args.max_steps,
             scenario_generator=scenario_generator,
+            corrected_apoapsis=args.corrected_apoapsis,
         )
 
     if args.model_path:
@@ -202,12 +213,13 @@ def main() -> None:
         results["ppo"] = run_policy(
             name="ppo",
             episodes=args.episodes,
-            seed=args.seed + 3000,
+            seed=args.seed + (3000 if args.unmatched_seeds else 0),
             targets=args.targets,
             fuel=args.fuel,
             max_steps=args.max_steps,
             model_path=args.model_path,
             scenario_generator=scenario_generator,
+            corrected_apoapsis=args.corrected_apoapsis,
         )
 
     # Print comparison table
@@ -224,7 +236,7 @@ def main() -> None:
         )
 
     # Improvement metrics
-    if "random" in results and len(results) > 1:
+    if results["random"]["avg_delta_v"] > 0:
         baseline_dv = results["random"]["avg_delta_v"]
         print()
         print("Improvements over random baseline:")
