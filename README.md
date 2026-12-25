@@ -37,7 +37,9 @@ We evaluated our system against the **Medium Scenario** (100 episodes, 12,000 m/
 | **Risk-Weighted** | 8,429.1 | 2.89 | 36.1% | 0.53 |
 | **RL Agent (v4 - 4M)**| **8,292.6** | **2.36** | **29.5%** | **0.46** |
 
-> **Analysis**: After **4 Million steps** of curriculum-based training, our RL agent achieved its peak performance. It demonstrates a **56.2% improvement** in target clearance over the random baseline while maintaining higher fuel efficiency than heuristic-based models. By implementing advanced ML metrics (Accuracy, F1, RMSE), we've validated the agent's decision-making stability in high-risk orbital scenarios.
+> **Analysis**: After 4 million steps of curriculum training, the RL agent clears about 2.5x as many targets as the random baseline (2.36 vs 0.93). It does **not** yet beat the classical heuristics: Nearest-Neighbor (2.86) and Risk-Weighted (2.89) clear more targets, and they also use less delta-V per cleared target (about 3,130 and 2,920 m/s against 3,510 m/s for the agent, computed from the table averages). Closing this gap is open work.
+>
+> **Reproducibility**: the committed `results/evaluation_summary.json` comes from a different 10-episode run and does not match this table.
 
 *\*Note: Evaluation performed on 2026-05-11. PPO model (v4) trained for 4.0M total steps on curriculum stochastic mix.*
 
